@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>明月镜片 — 出海AI化方案</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #1a1a2e;
+            --accent-green: #2d8a5e;
+            --accent-coral: #e94560;
+            --accent-gold: #c9a96e;
+            --bg-warm: #f8f5f2;
+            --text-dark: #2d2d3a;
+            --text-light: #6b6b7b;
+            --white: #ffffff;
+            --card-shadow: 0 4px 24px rgba(26, 26, 46, 0.08);
+            --card-shadow-hover: 0 16px 48px rgba(26, 26, 46, 0.18);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            background-color: var(--bg-warm);
+            line-height: 1.75;
+            overflow-x: hidden;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        h1, h2, h3, h4, p, li {
+            text-wrap: balance;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Noto Serif SC', Georgia, serif;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .stagger-1 { transition-delay: 0.1s; }
+        .stagger-2 { transition-delay: 0.2s; }
+        .stagger-3 { transition-delay: 0.3s; }
+        .stagger-4 { transition-delay: 0.4s; }
+        .stagger-5 { transition-delay: 0.5s; }
+
+        /* ===== NAV ===== */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 16px 24px;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-brand {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+        }
+        .nav-brand span { color: var(--accent-green); }
+        .nav-back {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-back:hover { color: var(--accent-green); }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f2e1f 100%);
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 24px 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -20%; right: -10%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(45, 138, 94, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -20%; left: -5%;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(201, 169, 110, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero-badge {
+            display: inline-block;
+            border: 1px solid rgba(45, 138, 94, 0.4);
+            color: var(--accent-green);
+            padding: 6px 18px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            position: relative; z-index: 1;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            color: var(--white);
+            margin-bottom: 16px;
+            position: relative; z-index: 1;
+        }
+        .hero h1 .highlight {
+            color: var(--accent-green);
+            position: relative;
+        }
+        .hero h1 .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 2px; left: 0;
+            width: 100%; height: 8px;
+            background: rgba(45, 138, 94, 0.25);
+            z-index: -1;
+        }
+        .hero-subtitle {
+            color: rgba(255,255,255,0.65);
+            font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+            max-width: 600px;
+            position: relative; z-index: 1;
+            line-height: 1.85;
+            text-wrap: pretty;
+        }
+        .hero-meta {
+            margin-top: 28px;
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            position: relative; z-index: 1;
+            font-weight: 500;
+        }
+
+        /* ===== SECTION COMMON ===== */
+        section {
+            padding: 64px 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        @media (min-width: 768px) { section { padding: 80px 32px; } }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .section-header::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-gold));
+            margin: 16px auto 0;
+            border-radius: 2px;
+        }
+        .section-tag {
+            display: inline-block;
+            color: var(--accent-green);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-size: clamp(1.4rem, 2.8vw, 1.8rem);
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            text-wrap: balance;
+        }
+        .section-subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* ===== CLIENT ===== */
+        .client-section { background: var(--white); }
+        .client-card {
+            background: var(--white);
+            border: 1px solid rgba(26, 26, 46, 0.06);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.35s ease;
+        }
+        .client-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-4px);
+            border-color: rgba(45, 138, 94, 0.1);
+        }
+        .client-name {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+        .client-code {
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .client-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto 24px;
+        }
+        .client-advantages {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        @media (min-width: 640px) { .client-advantages { grid-template-columns: repeat(4, 1fr); } }
+
+        .client-adv-item {
+            background: var(--bg-warm);
+            border-radius: 10px;
+            padding: 16px 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .client-adv-item:hover {
+            background: rgba(45, 138, 94, 0.06);
+            transform: translateY(-3px);
+        }
+        .client-adv-num {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--accent-green);
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        .client-adv-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        /* ===== MARKETS ===== */
+        .market-section { background: var(--bg-warm); }
+        .market-compare {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) { .market-compare { grid-template-columns: 1fr 1fr; } }
+
+        .market-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid rgba(26, 26, 46, 0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .market-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-gold));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .market-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-6px);
+            border-color: rgba(45, 138, 94, 0.08);
+        }
+        .market-card:hover::before { transform: scaleX(1); }
+
+        .market-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .market-name {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+        }
+        .market-score {
+            background: linear-gradient(135deg, var(--accent-green), #3daa7a);
+            color: var(--white);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .market-reason {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+        .market-reason strong {
+            color: var(--accent-green);
+        }
+
+        .strategy-box {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 28px;
+            margin-top: 24px;
+            border: 1px solid rgba(26, 26, 46, 0.05);
+        }
+        .strategy-box h4 {
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-green);
+            display: inline-block;
+        }
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 640px) { .strategy-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .strategy-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 12px;
+            background: var(--bg-warm);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .strategy-item:hover {
+            background: rgba(45, 138, 94, 0.06);
+            transform: translateX(4px);
+        }
+        .strategy-icon {
+            width: 32px; height: 32px;
+            min-width: 32px;
+            background: linear-gradient(135deg, var(--accent-green), #3daa7a);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .strategy-text h5 {
+            font-size: 0.95rem;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+        .strategy-text p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ===== SCENES ===== */
+        .scenes-section { background: var(--white); }
+        .scenes-top {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        @media (min-width: 768px) { .scenes-top { grid-template-columns: repeat(3, 1fr); } }
+
+        .scene-top-card {
+            background: linear-gradient(135deg, var(--primary-dark), #0f2e1f);
+            border-radius: 14px;
+            padding: 28px;
+            color: var(--white);
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .scene-top-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-gold));
+        }
+        .scene-top-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(26, 26, 46, 0.2);
+        }
+        .scene-top-num {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        .scene-top-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        .scene-top-card p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.7;
+        }
+        .scene-top-card .scene-metric {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        .scenes-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .scene-tag {
+            background: var(--bg-warm);
+            border: 1px solid rgba(26, 26, 46, 0.06);
+            border-radius: 100px;
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        .scene-tag:hover {
+            background: var(--accent-green);
+            color: var(--white);
+            border-color: var(--accent-green);
+            transform: translateY(-2px);
+        }
+        .scene-tag-priority {
+            background: rgba(45, 138, 94, 0.08);
+            border-color: rgba(45, 138, 94, 0.2);
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+        .scene-tag-priority:hover {
+            background: var(--accent-green);
+            color: var(--white);
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline-section { background: var(--bg-warm); }
+        .timeline {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent-green), var(--accent-gold));
+        }
+        @media (min-width: 768px) {
+            .timeline::before {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 56px;
+            margin-bottom: 28px;
+        }
+        @media (min-width: 768px) {
+            .timeline-item {
+                padding-left: 0;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 48px;
+            }
+            .timeline-item:nth-child(odd) { direction: rtl; }
+            .timeline-item:nth-child(odd) > * { direction: ltr; }
+            .timeline-item:nth-child(odd) .timeline-content { text-align: right; }
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 11px;
+            top: 6px;
+            width: 20px; height: 20px;
+            background: var(--white);
+            border: 3px solid var(--accent-green);
+            border-radius: 50%;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover .timeline-dot {
+            background: var(--accent-green);
+            box-shadow: 0 0 0 6px rgba(45, 138, 94, 0.15);
+        }
+        @media (min-width: 768px) {
+            .timeline-dot {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .timeline-item:hover .timeline-dot {
+                transform: translateX(-50%) scale(1.2);
+            }
+        }
+
+        .timeline-content {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.35s ease;
+            border: 1px solid rgba(26, 26, 46, 0.04);
+        }
+        .timeline-content:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-4px);
+            border-color: rgba(45, 138, 94, 0.1);
+        }
+        .timeline-phase {
+            display: inline-block;
+            background: var(--primary-dark);
+            color: var(--accent-gold);
+            padding: 4px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .timeline-content h4 {
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+        .timeline-content p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* ===== WHY ME ===== */
+        .whyme-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f2e1f 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .whyme-section .section-title,
+        .whyme-section .section-subtitle { color: var(--white); }
+        .whyme-section .section-tag { color: var(--accent-green); }
+        .whyme-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        @media (min-width: 640px) { .whyme-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .whyme-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.35s ease;
+        }
+        .whyme-card:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--accent-green);
+            transform: translateY(-4px);
+        }
+        .whyme-card h4 {
+            color: var(--accent-gold);
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .whyme-card p {
+            color: rgba(255,255,255,0.65);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* ===== PROGRESS ===== */
+        .progress-section { background: var(--white); }
+        .progress-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 640px) { .progress-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .progress-item {
+            background: var(--bg-warm);
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(26, 26, 46, 0.04);
+            transition: all 0.3s ease;
+        }
+        .progress-item:hover {
+            box-shadow: var(--card-shadow);
+            transform: translateX(4px);
+        }
+        .progress-status {
+            width: 28px; height: 28px;
+            min-width: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .status-done {
+            background: rgba(45, 138, 94, 0.12);
+            color: var(--accent-green);
+        }
+        .status-todo {
+            background: rgba(201, 169, 110, 0.12);
+            color: var(--accent-gold);
+        }
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--primary-dark);
+            padding: 40px 24px;
+            text-align: center;
+        }
+        .footer::before {
+            content: '';
+            display: block;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-green), var(--accent-gold), var(--accent-green), transparent);
+            margin-bottom: 32px;
+        }
+        .footer a {
+            color: var(--accent-green);
+            text-decoration: none;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+        }
+        .footer a:hover { color: var(--accent-gold); }
+        .footer p {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.8rem;
+            margin-top: 12px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 767px) {
+            section { padding: 48px 20px; }
+            .hero { min-height: 60vh; padding-top: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <a href="index.html" class="nav-brand">年华<span> · </span>明月镜片出海</a>
+        <a href="index.html" class="nav-back">返回主页</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-badge">企业出海AI化方案</div>
+        <h1>明月镜片<br><span class="highlight">出海AI化</span></h1>
+        <p class="hero-subtitle">
+            用AI帮助明月镜片提升海外销售额，覆盖越南、马来西亚优先市场，23个AI应用场景落地。
+        </p>
+        <div class="hero-meta">客户：明月镜片股份有限公司（301101.SZ）</div>
+    </section>
+
+    <!-- CLIENT -->
+    <section class="client-section">
+        <div class="section-header reveal">
+            <div class="section-tag">客户</div>
+            <h2 class="section-title">明月镜片</h2>
+            <p class="section-subtitle">中国镜片行业龙头企业，专业从事光学镜片研发、生产和销售，总部位于江苏丹阳</p>
+        </div>
+        <div class="client-card reveal">
+            <div class="client-name">明月镜片股份有限公司</div>
+            <div class="client-code">股票代码：301101.SZ</div>
+            <div class="client-desc">中国镜片行业龙头企业，专业从事光学镜片研发、生产和销售，总部位于江苏丹阳</div>
+            <div class="client-advantages">
+                <div class="client-adv-item">
+                    <div class="client-adv-num">1/3</div>
+                    <div class="client-adv-label">价格仅为蔡司</div>
+                </div>
+                <div class="client-adv-item">
+                    <div class="client-adv-num">73.82%</div>
+                    <div class="client-adv-label">临床有效率</div>
+                </div>
+                <div class="client-adv-item">
+                    <div class="client-adv-num">48h</div>
+                    <div class="client-adv-label">定制片交付</div>
+                </div>
+                <div class="client-adv-item">
+                    <div class="client-adv-num">亚洲</div>
+                    <div class="client-adv-label">人眼生理适配</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARKETS -->
+    <section class="market-section">
+        <div class="section-header reveal">
+            <div class="section-tag">市场</div>
+            <h2 class="section-title">出海市场分析</h2>
+            <p class="section-subtitle">TOP2优先市场 + 竞争策略</p>
+        </div>
+
+        <div class="market-compare">
+            <div class="market-card reveal stagger-1">
+                <div class="market-header">
+                    <div class="market-name">越南</div>
+                    <div class="market-score">85分</div>
+                </div>
+                <div class="market-reason">
+                    <strong>近视率爆发</strong> + <strong>竞争真空</strong> + <strong>人口红利</strong><br><br>
+                    越南近视率正在快速上升，但国际镜片品牌渗透率较低，存在明显的市场空白。年轻人口占比高，消费力正在快速提升。
+                </div>
+            </div>
+            <div class="market-card reveal stagger-2">
+                <div class="market-header">
+                    <div class="market-name">马来西亚</div>
+                    <div class="market-score">80分</div>
+                </div>
+                <div class="market-reason">
+                    <strong>战略枢纽</strong>，辐射东盟 + <strong>华人基础</strong> + <strong>消费力</strong><br><br>
+                    马来西亚是东盟核心市场，华人占比约23%，对中文品牌接受度高。人均GDP较高，消费能力强，可作为辐射整个东南亚的跳板。
+                </div>
+            </div>
+        </div>
+
+        <div class="strategy-box reveal">
+            <h4>竞争策略：不对称优势</h4>
+            <div class="strategy-grid">
+                <div class="strategy-item">
+                    <div class="strategy-icon">价</div>
+                    <div class="strategy-text">
+                        <h5>价格优势</h5>
+                        <p>价格仅为蔡司1/3，性价比突出</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-icon">数</div>
+                    <div class="strategy-text">
+                        <h5>临床数据</h5>
+                        <p>Ophthalmology发表的73.82%有效率</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-icon">速</div>
+                    <div class="strategy-text">
+                        <h5>快速交付</h5>
+                        <p>定制片48小时交付，国际同行需2-4周</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-icon">适</div>
+                    <div class="strategy-text">
+                        <h5>亚洲适配</h5>
+                        <p>针对亚洲人眼生理特征优化设计</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCENES -->
+    <section class="scenes-section">
+        <div class="section-header reveal">
+            <div class="section-tag">场景</div>
+            <h2 class="section-title">23个AI应用场景</h2>
+            <p class="section-subtitle">Top 3优先场景 + 其他关键场景</p>
+        </div>
+
+        <div class="scenes-top">
+            <div class="scene-top-card reveal stagger-1">
+                <div class="scene-top-num">01</div>
+                <h4>AI多语言智能客服</h4>
+                <p>覆盖越南语、马来语、英语、中文，7×24小时在线，处理询盘和售后</p>
+                <div class="scene-metric">预计提升客服效率80%</div>
+            </div>
+            <div class="scene-top-card reveal stagger-2">
+                <div class="scene-top-num">02</div>
+                <h4>AI智能选品推荐</h4>
+                <p>根据当地市场需求推荐最优产品组合，分析竞品定价，给出定价建议</p>
+                <div class="scene-metric">预计提升选品精准度50%</div>
+            </div>
+            <div class="scene-top-card reveal stagger-3">
+                <div class="scene-top-num">03</div>
+                <h4>AI海外社媒内容生成</h4>
+                <p>自动生成TikTok/Instagram/YouTube内容，本地化文案符合当地文化习惯</p>
+                <div class="scene-metric">预计降低内容成本70%</div>
+            </div>
+        </div>
+
+        <div class="scenes-cloud reveal">
+            <span class="scene-tag scene-tag-priority">AI多语言智能客服</span>
+            <span class="scene-tag scene-tag-priority">AI智能选品推荐</span>
+            <span class="scene-tag scene-tag-priority">AI海外社媒内容生成</span>
+            <span class="scene-tag">AI海外批发商挖掘系统</span>
+            <span class="scene-tag">Shopify独立站AI优化</span>
+            <span class="scene-tag">AI翻译+本地化</span>
+            <span class="scene-tag">AI直播运营</span>
+            <span class="scene-tag">AI数据分析与洞察</span>
+            <span class="scene-tag">AI竞品监控</span>
+            <span class="scene-tag">AI价格动态调整</span>
+            <span class="scene-tag">AI客户画像分析</span>
+            <span class="scene-tag">AI邮件营销自动化</span>
+            <span class="scene-tag">AI产品描述生成</span>
+            <span class="scene-tag">AI评论管理与回复</span>
+            <span class="scene-tag">AI库存预测</span>
+            <span class="scene-tag">AI物流优化</span>
+            <span class="scene-tag">AI关税计算</span>
+            <span class="scene-tag">AI合同审查</span>
+            <span class="scene-tag">AI品牌舆情监控</span>
+            <span class="scene-tag">AI KOL匹配</span>
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="timeline-section">
+        <div class="section-header reveal">
+            <div class="section-tag">计划</div>
+            <h2 class="section-title">90天启动方案</h2>
+        </div>
+        <div class="timeline">
+            <div class="timeline-item reveal-left">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-phase">准备期 · 第1-30天</span>
+                    <h4>搭建AI客服系统</h4>
+                    <p>完成多语言训练，建立越南语、马来语、英语、中文四语客服能力，接入现有客服流程。</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal-right">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-phase">启动期 · 第31-60天</span>
+                    <h4>上线Shopify独立站</h4>
+                    <p>启动社媒运营，部署AI内容生成系统，开始TikTok/Instagram/YouTube内容输出。</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal-left">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-phase">增长期 · 第61-90天</span>
+                    <h4>获取首批100个海外客户</h4>
+                    <p>验证模式，收集反馈，优化AI系统，为规模化扩张做准备。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY ME -->
+    <section class="whyme-section">
+        <div class="section-header reveal">
+            <div class="section-tag">团队</div>
+            <h2 class="section-title">为什么是我</h2>
+        </div>
+        <div class="whyme-grid">
+            <div class="whyme-card reveal stagger-1">
+                <h4>客户资源</h4>
+                <p>可直接触达明月镜片高层，不是纸上谈兵</p>
+            </div>
+            <div class="whyme-card reveal stagger-2">
+                <h4>行业理解</h4>
+                <p>22年B2B经验，懂出海业务拓展逻辑</p>
+            </div>
+            <div class="whyme-card reveal stagger-3">
+                <h4>AI能力</h4>
+                <p>系统学习AI工具，可独立搭建AI系统</p>
+            </div>
+            <div class="whyme-card reveal stagger-4">
+                <h4>落地能力</h4>
+                <p>不是咨询公司，是能动手做的人</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="progress-section">
+        <div class="section-header reveal">
+            <div class="section-tag">进展</div>
+            <h2 class="section-title">当前进展</h2>
+            <p class="section-subtitle">目标：90天内帮助明月镜片建立出海AI能力</p>
+        </div>
+        <div class="progress-grid">
+            <div class="progress-item reveal stagger-1">
+                <div class="progress-status status-done">&#10003;</div>
+                <div class="progress-text">出海市场分析报告（越南+马来西亚优先）</div>
+            </div>
+            <div class="progress-item reveal stagger-2">
+                <div class="progress-status status-done">&#10003;</div>
+                <div class="progress-text">23个AI应用场景地图</div>
+            </div>
+            <div class="progress-item reveal stagger-3">
+                <div class="progress-status status-done">&#10003;</div>
+                <div class="progress-text">品牌故事短视频剧本（75秒欧美版）</div>
+            </div>
+            <div class="progress-item reveal stagger-4">
+                <div class="progress-status status-done">&#10003;</div>
+                <div class="progress-text">战略发展与AI化转型分析报告</div>
+            </div>
+            <div class="progress-item reveal stagger-5">
+                <div class="progress-status status-todo">&#9679;</div>
+                <div class="progress-text">准备开发首批落地场景</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <a href="index.html">返回主页</a>
+        <p>年华 · 明月镜片出海AI化方案 · AGI Builder 2026 申请</p>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+
+</body>
+</html>
